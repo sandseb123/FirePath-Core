@@ -23,7 +23,7 @@ Open `fire_calculator.html` with WiFi off. It still works completely.
 
 We built it this way because **your retirement numbers shouldn't be a sales lead.**
 
-**Why this matters:** The #1 FIRE calculator in paid search (Boldin) shares your financial data with a "provider network" of lenders and partners who can call you even if you're on the Do Not Call list — sourced from their own privacy policy. FirePath-Core is architecturally incapable of doing this. There is no server to share data from.
+**Why this matters:** The #1 FIRE calculator in paid search shares your financial data with a "provider network" of lenders and partners who can call you even if you're on the Do Not Call list — sourced from their own privacy policy. FirePath-Core is architecturally incapable of doing this. There is no server to share data from.
 
 ### Privacy vs Cloud Tools
 
