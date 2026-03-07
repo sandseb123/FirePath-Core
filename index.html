@@ -394,6 +394,10 @@ body { min-height: 100vh; }
         <label>When do you want to retire? <span class="tooltip-icon" data-tip="Your target retirement age. Sets the planning horizon.">?</span></label>
         <input type="number" id="targetAge" value="65" min="25" max="100">
       </div>
+      <div class="field">
+        <label>Custom FIRE number (optional) <span class="tooltip-icon" data-tip="Override the calculated FIRE number with your own target. Leave blank or 0 to auto-calculate from your spending.">?</span></label>
+        <input type="number" id="customFireNumber" value="" min="0" step="10000" placeholder="e.g. 5000000">
+      </div>
     </div>
 
     <!-- Advanced Fields -->
@@ -787,11 +791,13 @@ function getInputs() {
     guardrailUpperBound: 0.035,
     guardrailLowerBound: 0.06,
     guardrailAdjustment: 0.10,
+    customFireNumber: num('customFireNumber'),
   };
 }
 function num(id) { return parseFloat(document.getElementById(id).value)||0; }
 
 function computeFireNumber(inp) {
+  if(inp.customFireNumber > 0) return inp.customFireNumber;
   const net = Math.max(0, inp.annualSpending - inp.socialSecurity*12 - inp.otherIncome);
   const preTax = net / (1 - inp.taxRate);
   return preTax / getWithdrawalRate(inp.withdrawalModel, inp);
