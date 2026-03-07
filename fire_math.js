@@ -1032,6 +1032,154 @@ function calculate(inputs) {
 }
 
 // ──────────────────────────────────────────────
+// CSV Brokerage Import Parser
+// Supports: Fidelity, Schwab, Vanguard, E*TRADE, generic CSV
+// ──────────────────────────────────────────────
+
+function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function parseCSV(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return { holdings: [], totalValue: 0, broker: 'unknown', error: 'File has fewer than 2 lines.' };
+
+  // Skip leading metadata lines (some brokers put account info at top)
+  let headerIndex = -1;
+  for (let i = 0; i < Math.min(lines.length, 15); i++) {
+    const lower = lines[i].toLowerCase();
+    const cols = parseCSVLine(lines[i]);
+    // Require at least 2 columns and a recognizable header keyword
+    if (cols.length >= 2 && (lower.includes('symbol') || lower.includes('ticker'))) {
+      headerIndex = i;
+      break;
+    }
+    // Also match on value/price columns if line has enough commas
+    if (cols.length >= 3 && (lower.includes('value') || lower.includes('price') || lower.includes('shares'))) {
+      headerIndex = i;
+      break;
+    }
+  }
+  if (headerIndex === -1) {
+    // Try first line as header
+    headerIndex = 0;
+  }
+
+  const headers = parseCSVLine(lines[headerIndex]).map(h => h.toLowerCase().replace(/['"]/g, ''));
+  const broker = detectBroker(headers);
+  const colMap = mapColumns(headers, broker);
+
+  if (colMap.value === -1 && colMap.marketValue === -1) {
+    return { holdings: [], totalValue: 0, broker, error: 'Could not find a market value or current value column.' };
+  }
+
+  const holdings = [];
+  let totalValue = 0;
+
+  for (let i = headerIndex + 1; i < lines.length; i++) {
+    const cols = parseCSVLine(lines[i]);
+    if (cols.length < 2) continue;
+
+    const symbol = colMap.symbol >= 0 ? cols[colMap.symbol] : '';
+    const description = colMap.description >= 0 ? cols[colMap.description] : '';
+    const quantityStr = colMap.quantity >= 0 ? cols[colMap.quantity] : '0';
+    const priceStr = colMap.price >= 0 ? cols[colMap.price] : '0';
+    const valueCol = colMap.marketValue >= 0 ? colMap.marketValue : colMap.value;
+    const valueStr = valueCol >= 0 ? cols[valueCol] : '0';
+
+    // Skip summary/total rows (only when "total" appears as the symbol or as a standalone total row)
+    const symbolLower = symbol.toLowerCase();
+    if (!symbol && !description) continue;
+    if (symbolLower === 'total' || symbolLower === 'totals' || symbolLower === 'account total') continue;
+    if (!symbol && description && /^total/i.test(description.trim())) continue;
+    if (symbolLower === 'cash' || symbolLower === 'pending') continue;
+
+    const value = parseCurrency(valueStr);
+    const quantity = parseFloat(quantityStr.replace(/[^0-9.\-]/g, '')) || 0;
+    const price = parseCurrency(priceStr);
+
+    if (value === 0 && quantity === 0) continue;
+
+    const holdingValue = value || (quantity * price);
+
+    holdings.push({
+      symbol: symbol.replace(/['"]/g, ''),
+      description: description.replace(/['"]/g, ''),
+      quantity,
+      price,
+      value: holdingValue,
+    });
+
+    totalValue += holdingValue;
+  }
+
+  // Look for cash/money market balances
+  for (let i = headerIndex + 1; i < lines.length; i++) {
+    const cols = parseCSVLine(lines[i]);
+    const symbolLower = (colMap.symbol >= 0 ? cols[colMap.symbol] : '').toLowerCase().replace(/['"]/g, '');
+    if (symbolLower === 'cash' || symbolLower === 'fcash' || symbolLower === 'spaxx' || symbolLower === 'vmfxx') {
+      const valueCol = colMap.marketValue >= 0 ? colMap.marketValue : colMap.value;
+      const cashValue = valueCol >= 0 ? parseCurrency(cols[valueCol]) : 0;
+      if (cashValue > 0) {
+        holdings.push({ symbol: symbolLower.toUpperCase(), description: 'Cash & Equivalents', quantity: 0, price: 0, value: cashValue });
+        totalValue += cashValue;
+      }
+    }
+  }
+
+  return { holdings, totalValue: Math.round(totalValue * 100) / 100, broker };
+}
+
+function parseCurrency(str) {
+  if (!str) return 0;
+  const cleaned = str.replace(/[$,\s"']/g, '').replace(/[()]/g, m => m === '(' ? '-' : '');
+  return parseFloat(cleaned) || 0;
+}
+
+function detectBroker(headers) {
+  const joined = headers.join(' ');
+  if (joined.includes('current value') && joined.includes('cost basis total')) return 'fidelity';
+  if (joined.includes('market value') && joined.includes('schwab')) return 'schwab';
+  if (joined.includes('market value') && (joined.includes('reinvest') || joined.includes('fund name'))) return 'vanguard';
+  if (joined.includes('market value') && joined.includes('last price')) return 'etrade';
+  return 'generic';
+}
+
+function mapColumns(headers, broker) {
+  const find = (...terms) => {
+    for (const term of terms) {
+      const idx = headers.findIndex(h => h.includes(term));
+      if (idx >= 0) return idx;
+    }
+    return -1;
+  };
+
+  return {
+    symbol: find('symbol', 'ticker', 'sym'),
+    description: find('description', 'name', 'fund name', 'security'),
+    quantity: find('quantity', 'shares', 'qty'),
+    price: find('last price', 'price', 'current price', 'nav'),
+    marketValue: find('market value', 'current value', 'value'),
+    value: find('value', 'amount', 'balance'),
+  };
+}
+
+// ──────────────────────────────────────────────
 // Exports (Node.js / ES modules compatible)
 // ──────────────────────────────────────────────
 
@@ -1074,6 +1222,13 @@ if (typeof module !== 'undefined' && module.exports) {
     generatePlainLanguageResult,
     generateConfidenceBandInterpretation,
     generateDeltaRecommendation,
+
+    // CSV Parser
+    parseCSV,
+    parseCSVLine,
+    parseCurrency,
+    detectBroker,
+    mapColumns,
 
     // Utilities
     realReturn,
