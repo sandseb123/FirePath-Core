@@ -1426,9 +1426,52 @@ function init() {
     const card = e.target.closest('.template-card');
     if(!card) return;
     const id = card.dataset.id;
-    // Apply lightweight template effect via alert for now
-    alert(`Template "${TEMPLATES.find(t=>t.id===id).name}" — In the full version, this pre-fills inputs with scenario defaults. For now, try adjusting inputs manually to model this scenario.`);
+    const tpl = TEMPLATES.find(t=>t.id===id);
+    if(!tpl) return;
+    applyTemplate(id);
+    card.style.borderColor = 'var(--accent)';
+    setTimeout(()=> card.style.borderColor = '', 1500);
   });
+
+  function applyTemplate(id) {
+    const inp = getInputs();
+    switch(id) {
+      case 'kidIn3Years':
+        // Add ~$15k/year in child expenses for 18 years
+        document.getElementById('annualSpending').value = Math.round(inp.annualSpending*100 + 1500000) / 100;
+        break;
+      case 'sabbatical':
+        // Zero out savings for a year (reduce monthly savings to 0)
+        document.getElementById('monthlySavings').value = 0;
+        break;
+      case 'baristaAt45':
+        // Set target age to 45, add $2k/month other income
+        document.getElementById('targetAge').value = 45;
+        document.getElementById('otherIncome').value = 2000;
+        break;
+      case 'lowerCostState':
+        // Reduce spending by 8% (TX COL multiplier ~0.92)
+        document.getElementById('annualSpending').value = Math.round(inp.annualSpending * 0.92);
+        break;
+      case 'earlySS':
+        // Set Social Security to a reduced early benefit (~$1400/mo)
+        document.getElementById('socialSecurity').value = 1400;
+        break;
+      case 'healthcareShock':
+        // Add $50k as a lump expense (increase spending by ~$3.3k/yr over 15 years)
+        document.getElementById('annualSpending').value = Math.round(inp.annualSpending + 3333);
+        break;
+      case 'marketCrash':
+        // Drop current savings by 30%
+        document.getElementById('currentSavings').value = Math.round(inp.currentSavings * 0.7);
+        break;
+      case 'partnerIncomeLoss':
+        // Reduce monthly savings by 40% (assumes partner contributed ~40%)
+        document.getElementById('monthlySavings').value = Math.round(inp.monthlySavings * 0.6);
+        break;
+    }
+    recalculate();
+  }
 
   // Initial calculation
   recalculate();
