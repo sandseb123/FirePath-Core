@@ -1,14 +1,17 @@
 {
-  "name": "user",
+  "name": "firepath-core",
   "version": "1.0.0",
-  "description": "",
+  "description": "Local-first FIRE calculator — your retirement numbers never leave your machine",
   "main": "fire_math.js",
   "scripts": {
-    "test": "jest --verbose"
+    "test": "jest --verbose",
+    "build": "node build.js",
+    "audit:security": "npm audit --audit-level=high",
+    "verify:network": "! grep -rn 'fetch\\|XMLHttpRequest\\|WebSocket' --include='*.js' --include='*.html' --exclude-dir=node_modules --exclude=build.js ."
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["fire", "financial-independence", "retirement", "calculator", "privacy"],
+  "author": "sandseb123",
+  "license": "MIT",
   "devDependencies": {
     "jest": "^30.2.0"
   },
