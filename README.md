@@ -264,6 +264,13 @@ FirePath-Core is the open-source foundation. **FirePath-Pro** is a Tauri desktop
 
 Built for and with the FIRE community.
 
+* [r/financialindependence](https://reddit.com/r/financialindependence) — where FirePath was born from real feedback
+* [r/leanfire](https://reddit.com/r/leanfire) — conservative withdrawal model users
+* [r/FIRE](https://reddit.com/r/FIRE) — general FIRE planning discussion
+* [r/privacy](https://reddit.com/r/privacy) — local-first, no-account tool users
+* [r/selfhosted](https://reddit.com/r/selfhosted) — self-host on your own machine or Raspberry Pi
+
+
 Found a bug? [Open an issue](https://github.com/sandseb123/FirePath-Core/issues). Want to add a withdrawal model? See CONTRIBUTING.md. Have a Garmin .fit file parser? We'd love a PR.
 
 ---

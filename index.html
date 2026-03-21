@@ -1014,9 +1014,15 @@ function recalculate() {
   if(lastFireDate !== null && ytf !== Infinity && lastFireDate !== Infinity) {
     const diff = lastFireDate - ytf;
     if(Math.abs(diff) >= 0.08) {
-      const months = Math.round(diff * 12);
-      if(months > 0) deltaPill = `<span class="delta-pill positive">${months} month${months!==1?'s':''} earlier ↑</span>`;
-      else if(months < 0) deltaPill = `<span class="delta-pill negative">${-months} month${-months!==1?'s':''} later ↓</span>`;
+      const totalMonths = Math.round(Math.abs(diff) * 12);
+      const years = Math.floor(totalMonths / 12);
+      const remainingMonths = totalMonths % 12;
+      let deltaText;
+      if(years > 0 && remainingMonths > 0) deltaText = `${years}y ${remainingMonths}m`;
+      else if(years > 0) deltaText = `${years} year${years!==1?'s':''}`;
+      else deltaText = `${totalMonths} month${totalMonths!==1?'s':''}`;
+      if(diff > 0) deltaPill = `<span class="delta-pill positive">${deltaText} earlier ↑</span>`;
+      else deltaPill = `<span class="delta-pill negative">${deltaText} later ↓</span>`;
     }
   }
   lastFireDate = ytf;
