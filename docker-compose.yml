@@ -1,0 +1,9 @@
+services:
+  firepath:
+    build: .
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
