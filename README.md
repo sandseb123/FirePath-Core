@@ -23,7 +23,7 @@ Open `fire_calculator.html` with WiFi off. It still works completely.
 
 We built it this way because **your retirement numbers shouldn't be a sales lead.**
 
-**Why this matters:** The #1 FIRE calculator in paid search (Boldin) shares your financial data with a "provider network" of lenders and partners who can call you even if you're on the Do Not Call list — sourced from their own privacy policy. FirePath-Core is architecturally incapable of doing this. There is no server to share data from.
+**Why this matters:** The #1 FIRE calculator in paid search shares your financial data with a "provider network" of lenders and partners who can call you even if you're on the Do Not Call list — sourced from their own privacy policy. FirePath-Core is architecturally incapable of doing this. There is no server to share data from.
 
 ### Privacy vs Cloud Tools
 
@@ -270,6 +270,7 @@ Built for and with the FIRE community.
 * [r/privacy](https://reddit.com/r/privacy) — local-first, no-account tool users
 * [r/selfhosted](https://reddit.com/r/selfhosted) — self-host on your own machine or Raspberry Pi
 
+
 Found a bug? [Open an issue](https://github.com/sandseb123/FirePath-Core/issues). Want to add a withdrawal model? See CONTRIBUTING.md. Have a Garmin .fit file parser? We'd love a PR.
 
 ---
@@ -308,5 +309,5 @@ MIT — see [LICENSE](LICENSE)
 
 ---
 
-*Built in public · No account required · Your data stays on your device*
+*No account required · Your data stays on your device*
 *[github.com/sandseb123/FirePath-Core](https://github.com/sandseb123/FirePath-Core)*
