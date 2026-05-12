@@ -13,7 +13,7 @@
   "author": "sandseb123",
   "license": "MIT",
   "devDependencies": {
-    "jest": "^30.2.0"
+    "jest": "^30.4.2"
   },
   "dependencies": {
     "chart.js": "^4.5.1"
